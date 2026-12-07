@@ -130,7 +130,7 @@ begin
     'contactos_nuevos', (select count(*) from leads where estado = 'nuevo'),
     'ventas', (select coalesce(sum(monto), 0) from leads where estado = 'ganado' and updated_at >= desde),
     'por_dia', (
-      select coalesce(jsonb_agg(jsonb_build_object('dia', d::date, 'visitas', coalesce(v.n, 0), 'contactos', coalesce(c.n, 0) + coalesce(e.n, 0)) order by d), '[]')
+      select coalesce(jsonb_agg(jsonb_build_object('dia', (d at time zone 'America/Ciudad_Juarez')::date, 'visitas', coalesce(v.n, 0), 'contactos', coalesce(c.n, 0) + coalesce(e.n, 0)) order by d), '[]')
       from generate_series(desde, now(), interval '1 day') d
       left join (select date_trunc('day', created_at at time zone 'America/Ciudad_Juarez') dd, count(*) n from visits where created_at >= desde group by 1) v on v.dd = date_trunc('day', d at time zone 'America/Ciudad_Juarez')
       left join (select date_trunc('day', created_at at time zone 'America/Ciudad_Juarez') dd, count(*) n from leads where created_at >= desde group by 1) c on c.dd = date_trunc('day', d at time zone 'America/Ciudad_Juarez')

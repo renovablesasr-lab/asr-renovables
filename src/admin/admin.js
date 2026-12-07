@@ -110,7 +110,7 @@ async function loadStats() {
   const { data: s, error } = await sb.rpc('admin_stats', { dias });
   if (error) throw error;
   const contactos = s.contactos + s.whatsapp + s.llamadas;
-  const conv = s.visitantes ? ((contactos / s.visitantes) * 100).toFixed(1) : '0';
+  const conv = s.visitantes ? Math.min(100, (contactos / s.visitantes) * 100).toFixed(1) : '0';
   const kpis = [
     ['Visitantes', num.format(s.visitantes), `${num.format(s.visitas)} visitas`],
     ['Contactos', num.format(contactos), `${conv}% de los visitantes`],

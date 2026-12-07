@@ -99,3 +99,14 @@ Las nuevas llegan a `aerorenovables@gmail.com` (asunto "Nueva reseña ★★★�
 - En móviles y equipos de bajo rendimiento la escena 3D se aligera: ciudad más pequeña, sin sombras y con bloom a media resolución.
 - Si el navegador no tiene WebGL, se muestra un fondo degradado estático.
 - `?snap` en la URL quita la inercia de la cámara 3D (útil para capturas).
+
+## Panel de administración (`/admin.html`)
+
+- Entrar en https://renovablesasr.com/admin.html con correo y contraseña (cambiarla en **Ajustes**).
+- **Resumen**: visitantes, contactos, clics a WhatsApp y llamadas, ventas ganadas, gráfica por día y de dónde llegan.
+- **Contactos**: cotizaciones del formulario y de "Enviar por WhatsApp", con estado, notas, monto y descarga CSV.
+- **Reseñas**: las del formulario llegan como *pendientes*; al aprobarlas se publican solas en la página.
+- Base de datos: Supabase, proyecto `asr-renovables` (`ganofjxrhjkefkfuojft`). Esquema y reglas en `supabase/schema.sql`.
+- Para dar acceso a otra persona: crear su usuario en Supabase → Authentication → Users y agregar su correo en la tabla `admins`.
+- Conexión del sitio en `src/config.js` (la llave publishable es pública por diseño; las reglas de la base limitan lo que se puede hacer).
+- Copia por correo de cada contacto/reseña: FormSubmit a `NOTIFY_TO` con copia a `NOTIFY_CC`. La 1.ª vez llega un correo "Activate Form" a `NOTIFY_TO`: darle clic. Aunque no se active, todo queda en el panel.
