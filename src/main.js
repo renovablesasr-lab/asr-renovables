@@ -2,6 +2,7 @@ import '@fontsource-variable/sora';
 import '@fontsource-variable/inter';
 import '@fontsource/cinzel/400.css';
 import './styles/main.css';
+import { dbOn, vid, insert, avisarCorreo, resenasAprobadas, iniciarMedicion, evento, origenVisita } from './datos.js';
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -551,17 +552,21 @@ lightbox.addEventListener('click', (e) => e.target === lightbox && lightbox.clos
 /* =========================================================
    Formulario de cotización (WhatsApp o correo)
    ========================================================= */
-// FormSubmit responde 200 aunque falle (p. ej. sin activar), así que se revisa "success"
-async function sendMail(endpoint, payload) {
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok || String(json.success) !== 'true') throw new Error(json.message || res.status);
-  return json;
+// Si no se puede guardar ni mandar por correo, no se pierde nada: se ofrece enviarlo por WhatsApp ya escrito
+// (enlace, no popup, para que el navegador no lo bloquee).
+const WA = '526561031243';
+function waFallback(noteEl, lead, text) {
+  noteEl.textContent = '';
+  const a = document.createElement('a');
+  a.className = 'link';
+  a.href = `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.textContent = 'Enviar por WhatsApp';
+  noteEl.append(`${lead} `, a, '.');
 }
+
+iniciarMedicion();
 
 const form = $('.quote');
 const note = $('.quote__note');
@@ -604,38 +609,33 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const d = readForm();
   if (!d) return;
-  const endpoint = form.dataset.endpoint?.trim();
+  if ($('.hp', form)?.value) return; // bot
   const btn = $('button[type="submit"]', form);
-
-  if (endpoint) {
-    // envío directo al correo (FormSubmit)
-    if ($('.hp', form)?.value) return; // bot
-    btn.disabled = true;
-    note.textContent = 'Enviando…';
-    try {
-      await sendMail(endpoint, { ...d, _subject: `Cotización · ${d.tipo} · ${d.nombre}`, _template: 'table' });
-      form.reset();
-      form.classList.add('is-sent');
-      note.textContent = '¡Listo, ya nos llegó! Te llamamos para agendar tu visita.';
-    } catch {
-      note.textContent = 'No se envió, perdón. Escríbenos por WhatsApp o llámanos al 656 103 1243.';
-    } finally {
-      btn.disabled = false;
-    }
-    return;
+  btn.disabled = true;
+  note.textContent = 'Enviando…';
+  // 1) se guarda en el panel  2) copia por correo. Basta con que una funcione.
+  const [guardado, correo] = await Promise.allSettled([
+    insert('leads', { ...d, canal: 'formulario', origen: origenVisita, vid }),
+    avisarCorreo({ ...d, _subject: `Cotización · ${d.tipo} · ${d.nombre}` }),
+  ]);
+  btn.disabled = false;
+  if (guardado.status === 'fulfilled' || correo.status === 'fulfilled') {
+    evento('cotizacion', d.tipo);
+    form.reset();
+    form.classList.add('is-sent');
+    note.textContent = '¡Listo, ya nos llegó! Te llamamos para agendar tu visita.';
+  } else {
+    waFallback(note, 'No se pudo enviar, perdón. Tus datos ya están listos:', `Hola, quiero una cotización.\n${toText(d)}`);
   }
-
-  // sin endpoint: abre el correo del visitante con la solicitud lista
-  const subject = `Solicitud de cotización · ${d.tipo} · ${d.nombre}`;
-  window.location.href = `mailto:aerorenovables@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(toText(d))}`;
-  note.textContent = 'Te abrimos el correo con todo listo, solo dale enviar. Si no se abrió, llámanos al 656 103 1243.';
 });
 
 $('[data-wa-send]').addEventListener('click', () => {
   const d = readForm();
   if (!d) return;
   const msg = `Hola, quiero ver cuánto bajaría mi recibo de luz. Estos son mis datos:\n${toText(d)}`;
-  window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  // queda registrado en el panel aunque luego no le den enviar en WhatsApp
+  if (dbOn) insert('leads', { ...d, canal: 'whatsapp', origen: origenVisita, vid }, { keepalive: true }).catch(() => {});
+  window.open(`https://wa.me/${form.dataset.wa || WA}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
   note.textContent = 'Ya está tu mensaje en WhatsApp. Solo dale enviar.';
 });
 
@@ -656,18 +656,22 @@ function reviewCard(r) {
   </figure>`;
 }
 
-fetch('resenas.json', { cache: 'no-cache' })
-  .then((r) => (r.ok ? r.json() : []))
-  .catch(() => [])
-  .then((list) => {
-    const ok = Array.isArray(list) ? list.filter((r) => r && r.texto) : [];
-    if (!ok.length) return; // sin reseñas: queda el mensaje de "primeras reseñas"
-    reviewsBox.innerHTML = ok.map(reviewCard).join('');
-    reviewsBox.hidden = false;
-    $('[data-reviews-empty]')?.remove();
-    $('[data-reviews-title]')?.removeAttribute('hidden');
-    ScrollTrigger.refresh();
-  });
+// reseñas aprobadas en el panel + las que estén escritas a mano en resenas.json
+Promise.all([
+  resenasAprobadas().catch(() => []),
+  fetch('resenas.json', { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : []))
+    .catch(() => []),
+]).then(([db, json]) => {
+  const fromDb = (db || []).map((r) => ({ ...r, detalle: r.sistema ? ` · ${r.sistema}` : '' }));
+  const ok = [...fromDb, ...(Array.isArray(json) ? json : [])].filter((r) => r && r.texto);
+  if (!ok.length) return; // sin reseñas: queda el mensaje de "primeras reseñas"
+  reviewsBox.innerHTML = ok.map(reviewCard).join('');
+  reviewsBox.hidden = false;
+  $('[data-reviews-empty]')?.remove();
+  $('[data-reviews-title]')?.removeAttribute('hidden');
+  ScrollTrigger.refresh();
+});
 
 const google = $('[data-google]');
 if (google?.dataset.google) {
@@ -707,23 +711,22 @@ rateForm?.addEventListener('submit', async (e) => {
   const btn = $('button[type="submit"]', rateForm);
   btn.disabled = true;
   rateNote.textContent = 'Enviando…';
-  try {
-    await sendMail(rateForm.dataset.endpoint, {
-      _subject: `Nueva reseña ${'★'.repeat(estrellas)} · ${nombre}`,
-      _template: 'table',
-      nombre,
-      estrellas,
-      sistema: String(data.get('sistema') || ''),
-      resena,
-      autoriza_publicar: 'Sí',
-    });
+  const sistema = String(data.get('sistema') || '');
+  const [guardado, correo] = await Promise.allSettled([
+    insert('reviews', { nombre, estrellas, sistema, texto: resena, autoriza: true, vid }),
+    avisarCorreo({ _subject: `Nueva reseña ${'★'.repeat(estrellas)} · ${nombre}`, nombre, estrellas, sistema, resena, autoriza_publicar: 'Sí' }),
+  ]);
+  btn.disabled = false;
+  if (guardado.status === 'fulfilled' || correo.status === 'fulfilled') {
+    evento('resena', String(estrellas));
     rateForm.reset();
     rateNote.textContent = '¡Gracias! Recibimos tu reseña y la publicaremos después de revisarla.';
     setTimeout(() => rateDialog.open && rateDialog.close(), 2600);
-  } catch {
-    rateNote.textContent = 'No se pudo enviar. Mándanos tu reseña por WhatsApp, por favor.';
-  } finally {
-    btn.disabled = false;
+  } else {
+    const txt = ['Hola, quiero dejar mi reseña para ASR Renovables.', `Nombre: ${nombre}`, `Calificación: ${'★'.repeat(estrellas)} (${estrellas}/5)`, sistema && `Sistema: ${sistema}`, `Reseña: ${resena}`, 'Autorizo publicarla en su sitio.']
+      .filter(Boolean)
+      .join('\n');
+    waFallback(rateNote, 'No se pudo enviar. Tu reseña ya está lista:', txt);
   }
 });
 

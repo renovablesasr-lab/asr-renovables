@@ -115,7 +115,6 @@
       <div class="menu__contact">
         <a href="tel:+526561031243">656 103 1243</a>
         <a href="tel:+526566621834">656 662 1834</a>
-        <a href="tel:+526142406736">614 240 6736</a>
         <a href="mailto:aerorenovables@gmail.com">aerorenovables@gmail.com</a>
       </div>
     </div>
@@ -644,8 +643,8 @@
             <p class="contact__mail" data-reveal><a href="mailto:aerorenovables@gmail.com">aerorenovables@gmail.com</a> · Ciudad Juárez, Chihuahua</p>
           </div>
 
-          <!-- Envío directo al correo con FormSubmit. La 1.ª vez llega un correo de activación a aerorenovables@gmail.com: hay que dar clic en "Activate Form". -->
-          <form class="quote" data-reveal novalidate data-endpoint="https://formsubmit.co/ajax/aerorenovables@gmail.com" data-wa="526561031243">
+          <!-- Se guarda en el panel (/admin.html) y llega copia al correo. Ver src/config.js -->
+          <form class="quote" data-reveal novalidate data-wa="526561031243">
             <h3>¿Prefieres que te llamemos?</h3>
             <div class="field">
               <label for="q-name">Tu nombre</label>
@@ -670,7 +669,7 @@
             </div>
             <button type="button" class="btn btn--wa btn--block" data-wa-send><svg class="i-wa" aria-hidden="true"><use href="#i-wa" /></svg>Enviar por WhatsApp</button>
             <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
-            <button type="submit" class="btn btn--ghost btn--block">Prefiero enviar por correo</button>
+            <button type="submit" class="btn btn--ghost btn--block">Mejor que me llamen</button>
             <p class="quote__note" role="status" aria-live="polite">Te llamamos para agendar tu visita.</p>
             <p class="quote__legal">Al enviar aceptas el <a href="aviso-privacidad.html" target="_blank">aviso de privacidad</a>.</p>
           </form>
@@ -685,7 +684,7 @@
         </a>
         <p class="footer__tagline">Que el sol llene tu batería y achique tu recibo.</p>
 
-        <p class="footer__info"><a href="tel:+526561031243">656 103 1243</a><a href="tel:+526566621834">656 662 1834</a><a href="tel:+526142406736">614 240 6736</a><a href="mailto:aerorenovables@gmail.com">aerorenovables@gmail.com</a><span>Ciudad Juárez, Chihuahua</span></p>
+        <p class="footer__info"><a href="tel:+526561031243">656 103 1243</a><a href="tel:+526566621834">656 662 1834</a><a href="mailto:aerorenovables@gmail.com">aerorenovables@gmail.com</a><span>Ciudad Juárez, Chihuahua</span></p>
       </div>
       <div class="container footer__rate">
         <p>¿Ya eres cliente de ASR? <button type="button" class="linkbtn" data-rate-open>Deja tu reseña</button></p>
@@ -702,7 +701,7 @@
       <button type="button" class="rate-dialog__close" aria-label="Cerrar">×</button>
       <h3 id="rate-title">Cuéntanos cómo te fue</h3>
       <p class="rate-dialog__sub">Revisamos cada reseña antes de publicarla.</p>
-    <form class="rate-form" novalidate data-endpoint="https://formsubmit.co/ajax/aerorenovables@gmail.com">
+    <form class="rate-form" novalidate>
       <fieldset class="field">
         <legend>Tu calificación</legend>
         <div class="stars-input" role="radiogroup" aria-label="Calificación de 1 a 5 estrellas">
