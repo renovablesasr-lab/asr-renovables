@@ -6,5 +6,5 @@ export const SUPABASE_KEY = 'sb_publishable_IoK4_6m3IkYwlseuRkGAXg_Wi6JGIvD';
 
 // Copia por correo de cada contacto y reseña (FormSubmit). La 1.ª vez hay que activarlo
 // desde el correo principal; las copias (cc) llegan solas después.
-export const NOTIFY_TO = 'aerorenovables@gmail.com';
-export const NOTIFY_CC = '';
+export const NOTIFY_TO = 'erickddp620@gmail.com';
+export const NOTIFY_CC = 'aerorenovables@gmail.com';
