@@ -130,13 +130,14 @@ async function loadStats() {
   // gráfica por día
   const dias_ = s.por_dia || [];
   const max = Math.max(1, ...dias_.map((d) => d.visitas));
+  const paso = dias_.length <= 10 ? 1 : dias_.length <= 31 ? 5 : 15;
   $('[data-chart]').innerHTML = dias_
-    .map((d) => {
+    .map((d, i) => {
       const lbl = new Date(`${d.dia}T12:00:00`).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
       return `<div class="bar" title="${lbl}: ${d.visitas} visitas, ${d.contactos} contactos">
         <i class="bar__v" style="height:${(d.visitas / max) * 100}%"></i>
         <i class="bar__c" style="height:${(d.contactos / max) * 100}%"></i>
-        ${dias_.length <= 31 ? `<span>${lbl.split(' ')[0]}</span>` : ''}
+        ${(dias_.length - 1 - i) % paso === 0 ? `<span>${lbl}</span>` : ''}
       </div>`;
     })
     .join('');

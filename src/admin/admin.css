@@ -110,3 +110,5 @@ button.kpi:hover { border-color: var(--gold); }
 
 .toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translate(-50%, 150%); background: var(--cream); color: var(--ink); padding: 0.6rem 1rem; border-radius: 999px; font-weight: 600; transition: transform 0.3s; z-index: 20; }
 .toast.is-on { transform: translate(-50%, 0); }
+.toast:empty { display: none; }
+.bar span { white-space: nowrap; }
