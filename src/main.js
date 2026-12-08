@@ -688,15 +688,12 @@ $('[data-rate-open]')?.addEventListener('click', () => {
   lenis?.stop();
 });
 rateDialog.addEventListener('close', () => lenis?.start());
-// enlace directo para mandar a clientes: renovablesasr.com/#resena abre el formulario
-function abrirResenaPorEnlace() {
-  if (location.hash !== '#resena') return;
-  rateNote.textContent = '';
-  if (!rateDialog.open) rateDialog.showModal();
-  lenis?.stop();
+// links viejos (renovablesasr.com/#resena) llevan a la página propia de reseñas
+function irAResena() {
+  if (location.hash === '#resena') location.replace(`resena${location.search}`);
 }
-setTimeout(abrirResenaPorEnlace, 1600);
-addEventListener('hashchange', abrirResenaPorEnlace);
+irAResena();
+addEventListener('hashchange', irAResena);
 $('.rate-dialog__close').addEventListener('click', () => rateDialog.close());
 rateDialog.addEventListener('click', (e) => e.target === rateDialog && rateDialog.close());
 rateForm?.addEventListener('submit', async (e) => {

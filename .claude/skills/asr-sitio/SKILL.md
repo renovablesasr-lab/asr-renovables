@@ -9,6 +9,7 @@ description: Operar y modificar el sitio de ASR Renovables (renovablesasr.com) y
 - **Repositorio en vivo:** `renovablesasr-lab/asr-renovables`. Cada push a `main` corre `.github/workflows/publicar.yml`, que construye con Vite y publica en la rama `gh-pages` (GitHub Pages, dominio `renovablesasr.com`). Tarda ~2 min.
 - `Erickddp/AEROCont` es una copia vieja/vista previa con otra historia: **no publica el sitio**. No trabajes ahí para cambios en vivo.
 - Sitio estático: `index.html` + `src/main.js` (escena 3D en `src/scene.js`, estilos en `src/styles/main.css`).
+- Página de reseñas: `resena.html` + `src/resena/resena.js` + `src/resena/resena.css`.
 - Panel: `admin.html` + `src/admin/admin.js` + `src/admin/admin.css` (usa `@supabase/supabase-js`). `vite.config.js` construye ambas páginas.
 - Conexión a datos: `src/config.js` (URL y llave *publishable* de Supabase, correos de aviso) y `src/datos.js` (insertar contactos/reseñas, medir visitas y clics, copia por FormSubmit).
 
@@ -27,7 +28,7 @@ description: Operar y modificar el sitio de ASR Renovables (renovablesasr.com) y
 
 **Aprobar/borrar reseñas:** normalmente lo hace el usuario en el panel. Por SQL: `update reviews set estado='aprobada' where id=…;`. Las aprobadas aparecen solas en la página; si no hay ninguna aprobada, la sección queda oculta (no es falla).
 
-**Enlace para pedir reseñas:** `https://renovablesasr.com/#resena` abre el formulario.
+**Enlace para pedir reseñas:** `https://renovablesasr.com/resena` (página `resena.html` + `src/resena/`, con su propia vista previa `img/og-resena.jpg` de 1200×630 para WhatsApp/Facebook, noindex). GitHub Pages sirve `/resena` sin `.html`. Los links viejos `/#resena` redirigen ahí (script en el `<head>` de `index.html`).
 
 **Dar acceso al panel:** agregar el correo a `admins` y crear el usuario en Auth (dashboard de Supabase → Authentication → Users → Add user, con "Auto confirm"). Si no hay dashboard a mano, se puede insertar en `auth.users` + `auth.identities` por SQL con `extensions.crypt(pass, extensions.gen_salt('bf'))`, `email_confirmed_at = now()` y todas las columnas de token en `''` (si quedan en NULL, el login falla). Genera la contraseña al azar y pide al usuario cambiarla en *Ajustes*. Nunca la guardes en el repositorio.
 
