@@ -4565,3 +4565,13 @@ html:not(.scene-ready):not(.no-webgl) body {
   border-bottom: 0;
   border: 1px solid var(--line);
 }
+
+/* la reseña propia (solo la ve quien la escribió, hasta que ASR la aprueba) */
+.review--mia {
+  border-color: rgba(246, 200, 112, 0.5);
+}
+.review--mia .review__demo {
+  border: 0;
+  background: rgba(246, 200, 112, 0.16);
+  color: var(--gold-2);
+}

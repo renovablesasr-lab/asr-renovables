@@ -26,6 +26,8 @@ description: Operar y modificar el sitio de ASR Renovables (renovablesasr.com) y
 ## Tareas comunes
 **Publicar un cambio:** editar en `/home/user/asr-renovables`, `npm run build` para comprobar, commit y `git push origin main`. Para confirmar, esperar con un until-loop a que `https://renovablesasr.com/` sirva el nuevo bundle.
 
+**Reseña propia:** quien deja una reseña la ve de inmediato, primero y con la etiqueta "Tu reseña", junto a las aprobadas (se guarda en `localStorage` de su navegador, `asr_mis_resenas`, ver `src/datos.js`). En el servidor queda **pendiente** y nadie más la ve hasta que se aprueba en el panel. Los textos no dicen que se revisa.
+
 **Aprobar/borrar reseñas:** normalmente lo hace el usuario en el panel. Por SQL: `update reviews set estado='aprobada' where id=…;`. Las aprobadas aparecen solas en la página; si no hay ninguna aprobada, la sección queda oculta (no es falla).
 
 **Enlace para pedir reseñas:** `https://renovablesasr.com/resena` (página `resena.html` + `src/resena/`, con su propia vista previa `img/og-resena.jpg` de 1200×630 para WhatsApp/Facebook, noindex). GitHub Pages sirve `/resena` sin `.html`. Los links viejos `/#resena` redirigen ahí (script en el `<head>` de `index.html`).

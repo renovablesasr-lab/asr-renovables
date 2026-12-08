@@ -106,3 +106,30 @@ export function iniciarMedicion() {
     { capture: true }
   );
 }
+
+/* ---------- la reseña propia, guardada en este navegador ----------
+   Quien deja su reseña la ve de inmediato, primero y junto a las aprobadas.
+   Para los demás visitantes solo aparece cuando ASR la aprueba en el panel. */
+const MIAS = 'asr_mis_resenas';
+
+export function guardarMiResena(r) {
+  try {
+    const prev = JSON.parse(localStorage.getItem(MIAS) || '[]');
+    localStorage.setItem(MIAS, JSON.stringify([{ ...r, mia: true, fecha: Date.now() }, ...prev].slice(0, 3)));
+  } catch {}
+}
+
+export function misResenas() {
+  try {
+    return JSON.parse(localStorage.getItem(MIAS) || '[]').filter((r) => r && r.texto);
+  } catch {
+    return [];
+  }
+}
+
+// las propias primero; si ASR ya la aprobó, se muestra una sola vez (la aprobada)
+export function combinarResenas(aprobadas) {
+  const textos = new Set(aprobadas.map((r) => String(r.texto).trim()));
+  const mias = misResenas().filter((r) => !textos.has(String(r.texto).trim()));
+  return [...mias, ...aprobadas];
+}

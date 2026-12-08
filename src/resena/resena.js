@@ -1,7 +1,20 @@
 import '@fontsource-variable/sora';
 import '@fontsource-variable/inter';
 import './resena.css';
-import { vid, insert, avisarCorreo, evento, iniciarMedicion } from '../datos.js';
+import { vid, insert, avisarCorreo, evento, iniciarMedicion, guardarMiResena, combinarResenas, resenasAprobadas } from '../datos.js';
+
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const star = '<svg aria-hidden="true"><use href="#i-star" /></svg>';
+function card(r) {
+  const n = Math.max(1, Math.min(5, Number(r.estrellas) || 5));
+  return `<figure class="rs-review${r.mia ? ' rs-review--mia' : ''}">${r.mia ? '<span class="rs-review__tag">Tu reseña</span>' : ''}
+    <div class="rs-review__stars" aria-label="${n} de 5 estrellas">${star.repeat(n)}</div>
+    <blockquote>“${esc(r.texto)}”</blockquote>
+    <figcaption><b>${esc(r.nombre)}</b>${r.sistema ? ` · ${esc(r.sistema)}` : ''}</figcaption>
+  </figure>`;
+}
+// las aprobadas se piden desde que abre la página para que la de gracias salga al instante
+const aprobadasP = resenasAprobadas().catch(() => []);
 
 const $ = (s, el = document) => el.querySelector(s);
 const form = $('[data-form]');
@@ -51,6 +64,8 @@ form.addEventListener('submit', async (e) => {
 
   if (guardado.status === 'fulfilled' || correo.status === 'fulfilled') {
     evento('resena', `pagina ${estrellas}`);
+    guardarMiResena({ nombre, estrellas, sistema, texto: resena });
+    $('[data-reviews]').innerHTML = combinarResenas(await aprobadasP).slice(0, 6).map(card).join('');
     $('[data-done-name]').textContent = nombre.split(' ')[0];
     // sin número: WhatsApp deja elegir a quién mandarlo
     $('[data-share]').href = `https://wa.me/?text=${encodeURIComponent('Yo ya pago menos luz con ASR Renovables ☀️ Instalan paneles solares en Juárez para casas y negocios. Cotiza aquí: https://renovablesasr.com')}`;

@@ -2,7 +2,7 @@ import '@fontsource-variable/sora';
 import '@fontsource-variable/inter';
 import '@fontsource/cinzel/400.css';
 import './styles/main.css';
-import { dbOn, vid, insert, avisarCorreo, resenasAprobadas, iniciarMedicion, evento, origenVisita } from './datos.js';
+import { dbOn, vid, insert, avisarCorreo, resenasAprobadas, iniciarMedicion, evento, origenVisita, guardarMiResena, combinarResenas } from './datos.js';
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -649,28 +649,33 @@ function reviewCard(r) {
   const n = Math.max(1, Math.min(5, Math.round(Number(r.estrellas) || 5)));
   const stars = '<svg><use href="#i-star" /></svg>'.repeat(n);
   const nombre = esc(r.nombre || 'Cliente de ASR');
-  return `<figure class="review">
+  return `<figure class="review${r.mia ? ' review--mia' : ''}">${r.mia ? '<span class="review__demo">Tu reseña</span>' : ''}
     <div class="review__stars" aria-label="${n} de 5 estrellas">${stars}</div>
     <blockquote>“${esc(r.texto)}”</blockquote>
     <figcaption><span class="review__avatar" aria-hidden="true">${esc(nombre.charAt(0).toUpperCase())}</span><span><b>${nombre}</b>${esc(r.detalle || '')}</span></figcaption>
   </figure>`;
 }
 
-// reseñas aprobadas en el panel + las que estén escritas a mano en resenas.json
+// la propia (si la dejó en este navegador) primero, luego las aprobadas en el panel y las de resenas.json
+let aprobadas = [];
+function pintarResenas() {
+  const ok = combinarResenas(aprobadas).map((r) => ({ ...r, detalle: r.detalle ?? r.sistema ?? '' }));
+  if (!ok.length) return; // sin reseñas: la sección queda oculta
+  reviewsBox.innerHTML = ok.map(reviewCard).join('');
+  reviewsBox.hidden = false;
+  $('[data-reviews-empty]')?.remove();
+  $('[data-reviews-title]')?.removeAttribute('hidden');
+  ScrollTrigger.refresh();
+}
 Promise.all([
   resenasAprobadas().catch(() => []),
   fetch('resenas.json', { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : []))
     .catch(() => []),
 ]).then(([db, json]) => {
-  const fromDb = (db || []).map((r) => ({ ...r, detalle: r.sistema ? ` · ${r.sistema}` : '' }));
-  const ok = [...fromDb, ...(Array.isArray(json) ? json : [])].filter((r) => r && r.texto);
-  if (!ok.length) return; // sin reseñas: queda el mensaje de "primeras reseñas"
-  reviewsBox.innerHTML = ok.map(reviewCard).join('');
-  reviewsBox.hidden = false;
-  $('[data-reviews-empty]')?.remove();
-  $('[data-reviews-title]')?.removeAttribute('hidden');
-  ScrollTrigger.refresh();
+  const fromDb = (db || []).map((r) => ({ ...r, detalle: r.sistema || '' }));
+  aprobadas = [...fromDb, ...(Array.isArray(json) ? json : [])].filter((r) => r && r.texto);
+  pintarResenas();
 });
 
 const google = $('[data-google]');
@@ -725,9 +730,15 @@ rateForm?.addEventListener('submit', async (e) => {
   btn.disabled = false;
   if (guardado.status === 'fulfilled' || correo.status === 'fulfilled') {
     evento('resena', String(estrellas));
+    guardarMiResena({ nombre, estrellas, sistema, texto: resena });
+    pintarResenas();
     rateForm.reset();
-    rateNote.textContent = '¡Gracias! Recibimos tu reseña y la publicaremos después de revisarla.';
-    setTimeout(() => rateDialog.open && rateDialog.close(), 2600);
+    rateNote.textContent = '¡Gracias! Así se ve tu reseña.';
+    setTimeout(() => {
+      if (rateDialog.open) rateDialog.close();
+      const sec = $('#clientes');
+      if (sec) scrollToTarget(sec);
+    }, 1400);
   } else {
     const txt = ['Hola, quiero dejar mi reseña para ASR Renovables.', `Nombre: ${nombre}`, `Calificación: ${'★'.repeat(estrellas)} (${estrellas}/5)`, sistema && `Sistema: ${sistema}`, `Reseña: ${resena}`, 'Autorizo publicarla en su sitio.']
       .filter(Boolean)

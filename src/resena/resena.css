@@ -91,3 +91,15 @@ legend, .rs-field > label { display: block; margin-bottom: 8px; color: var(--mut
 .rs-done .rs-done__ask { margin-top: 10px; color: var(--cream); font-weight: 500; }
 .rs-link { color: var(--soft); font-size: 0.9rem; margin-top: 4px; }
 @media (prefers-reduced-motion: reduce) { .rs-done__stars svg { animation: none; } }
+
+/* reseñas en la pantalla de gracias: la propia primero */
+.rs-reviews { display: grid; gap: 12px; width: 100%; text-align: left; margin: 4px 0 6px; }
+.rs-review { position: relative; margin: 0; padding: 18px 18px 16px; border-radius: 18px; background: var(--ink-2); border: 1px solid var(--line); display: grid; gap: 10px; }
+.rs-review--mia { border-color: rgba(246, 200, 112, 0.55); background: radial-gradient(circle at 0 0, rgba(246, 200, 112, 0.14), transparent 60%), var(--ink-2); }
+.rs-review__tag { position: absolute; top: 12px; right: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(246, 200, 112, 0.16); color: var(--gold-2); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.rs-review__stars { display: flex; gap: 2px; color: var(--gold-2); }
+.rs-review__stars svg { width: 18px; height: 18px; }
+.rs-review blockquote { margin: 0; font: 500 1.02rem/1.45 'Sora Variable', system-ui, sans-serif; }
+.rs-review figcaption { color: var(--soft); font-size: 0.85rem; }
+.rs-review figcaption b { color: var(--cream); }
+.rs-done { padding-top: 4vh; }
