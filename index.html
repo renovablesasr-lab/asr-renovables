@@ -2,6 +2,7 @@
 <html lang="es-MX">
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EukiOKkHkNWqWIIBk+BHUH06xXRTY9ccak+XNiGk9ik='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://ganofjxrhjkefkfuojft.supabase.co https://formsubmit.co; form-action 'self'; base-uri 'self'; object-src 'none'" />
     <script>if (location.hash === '#resena') location.replace('resena' + location.search);</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Paneles solares en Ciudad Juárez, Chih. | ASR Renovables</title>
@@ -668,6 +669,10 @@
               <label for="q-msg">¿Algo más? <small>(opcional: eléctrico, clima, generador…)</small></label>
               <textarea id="q-msg" name="mensaje" rows="2"></textarea>
             </div>
+            <label class="credit" data-credito hidden>
+              <input type="checkbox" name="credito" />
+              <span><b>Me interesa pagar a crédito</b><small>Te decimos las opciones de financiamiento en tu visita.</small></span>
+            </label>
             <button type="button" class="btn btn--wa btn--block" data-wa-send><svg class="i-wa" aria-hidden="true"><use href="#i-wa" /></svg>Enviar por WhatsApp</button>
             <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
             <button type="submit" class="btn btn--ghost btn--block">Mejor que me llamen</button>

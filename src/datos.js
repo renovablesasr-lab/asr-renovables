@@ -33,6 +33,17 @@ export async function resenasAprobadas() {
   return res.ok ? res.json() : [];
 }
 
+// módulos que se prenden y apagan desde el panel (Ajustes): crédito CFE, tienda en línea…
+// Si la base no responde, todo queda apagado.
+let _modulos;
+export function modulos() {
+  if (!dbOn) return Promise.resolve({});
+  return (_modulos ||= fetch(`${SUPABASE_URL}/rest/v1/settings?select=clave,activo,datos`, { headers })
+    .then((r) => (r.ok ? r.json() : []))
+    .then((filas) => Object.fromEntries(filas.map((f) => [f.clave, f])))
+    .catch(() => ({})));
+}
+
 // copia por correo (no bloquea: si FormSubmit no está activado, el dato ya quedó guardado)
 export async function avisarCorreo(payload) {
   if (!NOTIFY_TO) throw new Error('sin correo');

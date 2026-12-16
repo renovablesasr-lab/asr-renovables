@@ -3,6 +3,7 @@ import '@fontsource-variable/sora';
 import './admin.css';
 import { createClient } from '@supabase/supabase-js';
 import { SUPABASE_URL, SUPABASE_KEY } from '../config.js';
+import { aCsv } from '../lib/csv.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -99,7 +100,7 @@ if (location.hash && $(`[data-tab="${location.hash.slice(1)}"]`)) openTab(locati
 $('[data-refresh]').addEventListener('click', () => loadAll().then(() => toast('Actualizado')));
 
 function loadAll(silent) {
-  return Promise.all([loadStats(), loadLeads(), loadReviews()]).catch((err) => !silent && toast(`Error: ${err.message}`));
+  return Promise.all([loadStats(), loadLeads(), loadReviews(), loadModulos(), loadLog()]).catch((err) => !silent && toast(`Error: ${err.message}`));
 }
 
 /* ---------------- resumen ---------------- */
@@ -169,6 +170,7 @@ async function loadLeads() {
   if (error) throw error;
   leads = data;
   renderLeads();
+  renderVentas();
 }
 
 $('[data-lead-filter]').addEventListener('click', (e) => {
@@ -202,6 +204,7 @@ function leadCard(l) {
     <div class="item__actions">
       <a class="b b--sm b--wa" href="https://wa.me/${wa}?text=${saludo}" target="_blank" rel="noopener">WhatsApp</a>
       <a class="b b--sm" href="tel:${esc(l.telefono)}">Llamar ${esc(l.telefono)}</a>
+      <select class="pago" data-pago aria-label="Forma de pago">${[['', 'Forma de pago…'], ['contado', 'De contado'], ['credito', 'A crédito']].map(([v, t]) => `<option value="${v}" ${(l.forma_pago || '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
       <label class="monto" ${l.estado === 'ganado' ? '' : 'hidden'}>$<input type="number" min="0" step="100" placeholder="Monto de la venta" value="${l.monto ?? ''}" data-monto /></label>
     </div>
     <textarea rows="1" placeholder="Notas (se guardan solas)…" data-notas>${esc(l.notas || '')}</textarea>
@@ -214,6 +217,7 @@ async function updateLead(id, patch) {
   if (error) return toast(`No se guardó: ${error.message}`);
   Object.assign(leads.find((l) => l.id === id) || {}, patch);
   toast('Guardado');
+  renderVentas();
 }
 
 const leadsBox = $('[data-leads]');
@@ -228,6 +232,8 @@ leadsBox.addEventListener('change', async (e) => {
   } else if (e.target.matches('[data-monto]')) {
     await updateLead(card.dataset.id, { monto: e.target.value === '' ? null : Number(e.target.value) });
     loadStats();
+  } else if (e.target.matches('[data-pago]')) {
+    await updateLead(card.dataset.id, { forma_pago: e.target.value || null });
   } else if (e.target.matches('[data-notas]')) {
     await updateLead(card.dataset.id, { notas: e.target.value.trim() || null });
   }
@@ -244,14 +250,101 @@ leadsBox.addEventListener('click', async (e) => {
 });
 
 $('[data-csv]').addEventListener('click', () => {
-  const cols = ['created_at', 'nombre', 'telefono', 'tipo', 'servicio', 'mensaje', 'canal', 'origen', 'estado', 'monto', 'notas'];
-  const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const csv = '﻿' + [cols.join(','), ...leads.map((l) => cols.map((c) => cell(c === 'created_at' ? fecha(l[c]) : l[c])).join(','))].join('\n');
+  const cols = ['created_at', 'nombre', 'telefono', 'tipo', 'servicio', 'mensaje', 'canal', 'origen', 'estado', 'forma_pago', 'monto', 'notas'];
+  const csv = aCsv(cols, leads, (l, c) => (c === 'created_at' ? fecha(l[c]) : l[c]));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   a.download = `contactos-asr-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
 });
+
+/* ---------------- ventas ---------------- */
+const PAGO = { contado: 'De contado', credito: 'A crédito' };
+
+function renderVentas() {
+  const ganadas = leads.filter((l) => l.estado === 'ganado');
+  const suma = (rows) => rows.reduce((a, l) => a + Number(l.monto || 0), 0);
+  const credito = ganadas.filter((l) => l.forma_pago === 'credito');
+  const contado = ganadas.filter((l) => l.forma_pago !== 'credito');
+  const interesados = leads.filter((l) => l.forma_pago === 'credito' && !['ganado', 'perdido'].includes(l.estado));
+  const kpis = [
+    ['Ventas ganadas', money.format(suma(ganadas)), `${num.format(ganadas.length)} en total`],
+    ['De contado', money.format(suma(contado)), `${num.format(contado.length)} ${contado.length === 1 ? 'venta' : 'ventas'}`],
+    ['A crédito', money.format(suma(credito)), `${num.format(credito.length)} ${credito.length === 1 ? 'venta' : 'ventas'}`],
+    ['Interesados en crédito', num.format(interesados.length), 'contactos por atender'],
+  ];
+  $('[data-ventas-kpis]').innerHTML = kpis.map(([t, v, sub]) => `<div class="kpi"><span>${t}</span><b>${v}</b><small>${sub}</small></div>`).join('');
+  $('[data-ventas]').innerHTML = ganadas.length
+    ? ganadas
+        .map((l) => `<div class="venta"><b>${esc(l.nombre)}</b><b>${l.monto == null ? 'Sin monto' : money.format(l.monto)}</b><small>${fecha(l.updated_at || l.created_at)} · ${esc(l.tipo || '')}</small><small>${PAGO[l.forma_pago] || 'Forma de pago sin marcar'}</small></div>`)
+        .join('')
+    : '<p class="empty">Aún no hay ventas. Marca un contacto como “Ganado” y pon el monto para verlo aquí.</p>';
+}
+
+/* ---------------- módulos (switches) y bitácora ---------------- */
+let mods = [];
+
+async function loadModulos() {
+  const { data, error } = await sb.from('settings').select('*').order('clave');
+  mods = error ? null : data;
+  renderModulos();
+}
+
+function modCard(m, conSwitch) {
+  const estado = m.activo ? '<span class="tag tag--on">Prendido</span>' : '<span class="tag">Apagado</span>';
+  const integ = m.integrado ? '' : '<span class="tag tag--pend">No integrado todavía · listo para conectar</span>';
+  return `<div class="mod ${m.activo ? 'is-on' : ''}">
+    <div><b>${esc(m.titulo)}</b>${estado}${integ}</div>
+    ${conSwitch ? `<label class="switch"><input type="checkbox" role="switch" data-mod="${esc(m.clave)}" ${m.activo ? 'checked' : ''} aria-label="${esc(m.titulo)}" /><i></i></label>` : '<a href="#ajustes" data-ir-ajustes>Cambiar</a>'}
+    <p>${esc(m.descripcion || '')}</p>
+  </div>`;
+}
+
+function renderModulos() {
+  const falta = '<p class="hint">Falta aplicar la actualización de la base de datos para usar los módulos.</p>';
+  $('[data-mods]').innerHTML = mods ? mods.map((m) => modCard(m, true)).join('') : falta;
+  $('[data-ventas-mods]').innerHTML = mods ? mods.map((m) => modCard(m, false)).join('') : '';
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-ir-ajustes]')) return;
+  e.preventDefault();
+  openTab('ajustes');
+});
+
+$('[data-mods]').addEventListener('change', async (e) => {
+  const clave = e.target.dataset.mod;
+  if (!clave) return;
+  const activo = e.target.checked;
+  e.target.disabled = true;
+  const { error } = await sb.from('settings').update({ activo }).eq('clave', clave);
+  if (error) {
+    e.target.checked = !activo;
+    e.target.disabled = false;
+    return toast(`No se guardó: ${error.message}`);
+  }
+  mods.find((m) => m.clave === clave).activo = activo;
+  renderModulos();
+  loadLog();
+  toast(activo ? 'Módulo prendido' : 'Módulo apagado');
+});
+
+const TABLAS = { leads: 'contacto', reviews: 'reseña', settings: 'módulo', admins: 'acceso', products: 'producto', orders: 'pedido' };
+const ACCIONES = { insert: 'agregó', update: 'cambió', delete: 'borró' };
+
+async function loadLog() {
+  const { data, error } = await sb.from('admin_log').select('created_at,email,tabla,accion,despues,antes').order('created_at', { ascending: false }).limit(40);
+  $('[data-log]').innerHTML = error
+    ? '<p class="hint">La bitácora se activa al aplicar la actualización de la base de datos.</p>'
+    : data.length
+      ? data
+          .map((r) => {
+            const fila = r.despues || r.antes || {};
+            return `<div><time>${fecha(r.created_at)}</time> · ${esc(r.email || 'sistema')} ${ACCIONES[r.accion] || esc(r.accion)} ${TABLAS[r.tabla] || esc(r.tabla)} <b>${esc(fila.nombre || fila.titulo || fila.email || '')}</b></div>`;
+          })
+          .join('')
+      : '<p class="hint">Aún sin cambios registrados.</p>';
+}
 
 /* ---------------- reseñas ---------------- */
 let reviews = [];

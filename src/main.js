@@ -2,7 +2,7 @@ import '@fontsource-variable/sora';
 import '@fontsource-variable/inter';
 import '@fontsource/cinzel/400.css';
 import './styles/main.css';
-import { dbOn, vid, insert, avisarCorreo, resenasAprobadas, iniciarMedicion, evento, origenVisita, guardarMiResena, combinarResenas } from './datos.js';
+import { dbOn, vid, insert, modulos, avisarCorreo, resenasAprobadas, iniciarMedicion, evento, origenVisita, guardarMiResena, combinarResenas } from './datos.js';
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -597,11 +597,20 @@ function readForm() {
     tipo: String(data.get('tipo')),
     servicio: data.getAll('servicio').join(', ') || 'Por definir',
     mensaje: String(data.get('mensaje') || '').trim(),
+    // solo se pregunta cuando el módulo de crédito está prendido en el panel
+    ...(creditoOn ? { forma_pago: data.get('credito') ? 'credito' : 'contado' } : {}),
   };
 }
 
+// pago a crédito: la opción aparece solo si está prendida en el panel (Ajustes → Módulos)
+let creditoOn = false;
+modulos().then((m) => {
+  creditoOn = Boolean(m.credito_cfe?.activo);
+  document.querySelectorAll('[data-credito]').forEach((el) => (el.hidden = !creditoOn));
+});
+
 const toText = (d) =>
-  [`Nombre: ${d.nombre}`, `Teléfono: ${d.telefono}`, `Tipo de proyecto: ${d.tipo}`, `Servicio: ${d.servicio}`, d.mensaje && `Mensaje: ${d.mensaje}`]
+  [`Nombre: ${d.nombre}`, `Teléfono: ${d.telefono}`, `Tipo de proyecto: ${d.tipo}`, `Servicio: ${d.servicio}`, d.mensaje && `Mensaje: ${d.mensaje}`, d.forma_pago === 'credito' && 'Pago: me interesa a crédito']
     .filter(Boolean)
     .join('\n');
 

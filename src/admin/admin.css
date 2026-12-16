@@ -112,3 +112,34 @@ button.kpi:hover { border-color: var(--gold); }
 .toast.is-on { transform: translate(-50%, 0); }
 .toast:empty { display: none; }
 .bar span { white-space: nowrap; }
+
+/* módulos con switch */
+.mods { display: grid; gap: 0.7rem; }
+.mod { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 1rem; align-items: center; padding: 0.9rem; border: 1px solid var(--line); border-radius: 14px; background: var(--ink-3); }
+.mod b { font-family: 'Sora Variable', system-ui, sans-serif; }
+.mod p { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 0.85rem; }
+.mod.is-on { border-color: rgba(111, 207, 151, 0.5); }
+.tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; border: 1px solid var(--line); color: var(--muted); margin-left: 0.4rem; white-space: nowrap; }
+.tag--on { color: var(--green); border-color: rgba(111, 207, 151, 0.5); }
+.tag--pend { color: var(--gold-2); border-color: rgba(246, 200, 112, 0.45); }
+.switch { position: relative; width: 52px; height: 30px; flex: none; }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.switch i { position: absolute; inset: 0; border-radius: 999px; background: var(--line); transition: background 0.2s; }
+.switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--cream); transition: transform 0.2s; }
+.switch input:checked + i { background: var(--green); }
+.switch input:checked + i::after { transform: translateX(22px); }
+.switch input:focus-visible + i { outline: 2px solid var(--gold); outline-offset: 2px; }
+.pago { width: auto; padding: 0.35rem 0.5rem; font-size: 0.85rem; }
+.venta { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 0.8rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+.venta:last-child { border-bottom: 0; }
+.venta small { color: var(--soft); }
+.venta b:last-of-type { color: var(--green); }
+.log { display: grid; gap: 0.35rem; font-size: 0.82rem; color: var(--muted); max-height: 320px; overflow: auto; }
+.log time { color: var(--soft); }
+
+/* celular: dedo cómodo (44px) y sin zoom de iPhone al escribir (16px) */
+@media (max-width: 760px) {
+  input, select, textarea { font-size: 16px; min-height: 44px; }
+  .b, .tabs button, .chips button { min-height: 44px; }
+  .item header select, .pago { min-height: 40px; }
+}

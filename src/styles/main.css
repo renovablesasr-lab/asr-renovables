@@ -2261,6 +2261,40 @@ body.menu-open .dock > * {
   outline: 2px solid var(--gold-2);
   outline-offset: 2px;
 }
+/* opción de pago a crédito (se prende desde el panel) */
+.credit {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 56px;
+  padding: 12px 14px;
+  border: 1px solid rgba(246, 200, 112, 0.35);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(246, 200, 112, 0.1), rgba(111, 207, 151, 0.06));
+  cursor: pointer;
+}
+.credit[hidden] {
+  display: none;
+}
+.credit input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--gold);
+}
+.credit span {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.credit small {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.credit:has(input:checked) {
+  border-color: var(--gold-2);
+}
 .quote__note {
   font-size: 13px;
   color: var(--soft);
@@ -3091,6 +3125,7 @@ body.menu-open .dock > * {
 .quick input {
   width: 7ch;
   min-width: 0;
+  min-height: 44px;
   flex: 1;
   border: 0;
   outline: 0;

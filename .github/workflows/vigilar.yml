@@ -1,0 +1,28 @@
+# Vigila que el sitio y la base respondan. Si falla, GitHub avisa por correo a quien administra el repositorio.
+name: Vigilar sitio
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: El sitio responde
+        run: |
+          for pagina in "" "resena" "admin.html"; do
+            curl --fail --silent --show-error --location --max-time 30 --retry 3 --retry-delay 10 -o /dev/null "https://renovablesasr.com/$pagina"
+            echo "ok /$pagina"
+          done
+      - name: La base de datos responde
+        run: |
+          curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 10 -o /dev/null \
+            -H "apikey: sb_publishable_IoK4_6m3IkYwlseuRkGAXg_Wi6JGIvD" \
+            "https://ganofjxrhjkefkfuojft.supabase.co/rest/v1/reviews?select=id&limit=1"
+          echo "ok base de datos"
