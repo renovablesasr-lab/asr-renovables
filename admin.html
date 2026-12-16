@@ -2,15 +2,16 @@
 <html lang="es-MX">
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://ganofjxrhjkefkfuojft.supabase.co https://formsubmit.co; form-action 'self'; base-uri 'self'; object-src 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#07090c" />
     <title>Panel · ASR Renovables</title>
     <link rel="icon" type="image/png" href="favicon.png" />
-    <script type="module" crossorigin src="./assets/admin-C-Zp1sH9.js"></script>
+    <script type="module" crossorigin src="./assets/admin-DJo8qik8.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/config-D6SL2aFD.js">
     <link rel="stylesheet" crossorigin href="./assets/config-CJd-ZDm0.css">
-    <link rel="stylesheet" crossorigin href="./assets/admin-DbK_O744.css">
+    <link rel="stylesheet" crossorigin href="./assets/admin-B_hfhui7.css">
   </head>
   <body>
     <div class="adm" id="app">
@@ -46,6 +47,7 @@
         <nav class="tabs" role="tablist">
           <button role="tab" data-tab="resumen" aria-selected="true">Resumen</button>
           <button role="tab" data-tab="contactos">Contactos <i data-badge="contactos" hidden></i></button>
+          <button role="tab" data-tab="ventas">Ventas</button>
           <button role="tab" data-tab="resenas">Reseñas <i data-badge="resenas" hidden></i></button>
           <button role="tab" data-tab="ajustes">Ajustes</button>
         </nav>
@@ -95,6 +97,17 @@
             <div class="list" data-leads></div>
           </section>
 
+          <!-- VENTAS -->
+          <section data-panel="ventas" hidden>
+            <div class="row"><h2>Ventas</h2></div>
+            <div class="kpis" data-ventas-kpis></div>
+            <div class="mods" data-ventas-mods></div>
+            <div class="card">
+              <h3>Ventas ganadas</h3>
+              <div class="list" data-ventas></div>
+            </div>
+          </section>
+
           <!-- RESEÑAS -->
           <section data-panel="resenas" hidden>
             <div class="row">
@@ -120,6 +133,15 @@
                 <button class="b b--gold" type="submit">Guardar</button>
               </form>
               <p class="hint" data-password-msg></p>
+            </div>
+            <div class="card">
+              <h3>Módulos</h3>
+              <p class="hint">Prende o apaga funciones del sitio. El cambio se ve en la página en cuanto se recarga.</p>
+              <div class="mods" data-mods></div>
+            </div>
+            <div class="card">
+              <h3>Bitácora: últimos cambios en el panel</h3>
+              <div class="log" data-log></div>
             </div>
             <div class="card">
               <h3>Accesos rápidos</h3>
