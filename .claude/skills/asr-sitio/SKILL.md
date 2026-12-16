@@ -23,6 +23,17 @@ description: Operar y modificar el sitio de ASR Renovables (renovablesasr.com) y
 - Tablas: `leads` (contactos: estado nuevo/contactado/cotizado/ganado/perdido, notas, monto), `reviews` (pendiente/aprobada/rechazada, destacada), `visits` (fuente, dispositivo), `events` (whatsapp, llamada, correo, cotizacion, resena), `admins` (correos con acceso).
 - Reglas: visitantes anónimos solo insertan y leen reseñas **aprobadas** (columnas públicas). Todo lo demás exige `is_admin()` (correo del JWT en `admins`). `admin_stats(dias)` da el resumen del panel.
 
+## Módulos con switch, ventas y tienda
+- Tabla `settings`: módulos que se prenden y apagan en el panel (Ajustes → Módulos). Hoy: `credito_cfe` (opción "Me interesa pagar a crédito" en el formulario; guarda `leads.forma_pago`) y `tienda_online`. `integrado = false` significa preparado pero sin conectar con el proveedor. El sitio lee solo `clave, activo, datos` (`modulos()` en `src/datos.js`); si la base no responde, todo queda apagado.
+- Pestaña **Ventas** del panel: ventas ganadas separadas en contado y crédito, e interesados en crédito.
+- Tienda en línea: tablas `products`, `orders`, `order_items` listas y apagadas. Plan por fases en `docs/TIENDA_ONLINE.md`. Ninguna llave secreta va en el repositorio (es público).
+- `admin_log`: bitácora de quién cambió qué (se ve en Ajustes). `freno()`: límite de envíos por visitante y por hora en `leads`, `reviews`, `visits`, `events`.
+- Migraciones en `supabase/migrations/`; `supabase/schema.sql` es el estado completo.
+
+## Antes de publicar
+- `npm test`, `npm run probar` (punta a punta con la base simulada) y la skill `revision-movil` (`node scripts/revision-movil.mjs`). El workflow `revisar.yml` corre lo mismo en cada PR.
+- Las páginas llevan Content-Security-Policy en un `<meta>`. Si agregas un servicio externo, agrégalo a `connect-src` en las 4 páginas; si cambias el script en línea del `<head>` de `index.html`, recalcula su hash `sha256`.
+
 ## Tareas comunes
 **Publicar un cambio:** editar en `/home/user/asr-renovables`, `npm run build` para comprobar, commit y `git push origin main`. Para confirmar, esperar con un until-loop a que `https://renovablesasr.com/` sirva el nuevo bundle.
 
